@@ -12,6 +12,16 @@
     "strict": true
   },
   "favicon": "/favicon.png",
+  "api": {
+    "openapi": "docs/fastapi.json",
+    "mdx": {
+      "server": "https://api.beyond-bot.ch/api",
+      "auth": {
+        "method": "key",
+        "name": "bbot-api-key"
+      }
+    }
+  },
   "navigation": {
     "languages": [
       {

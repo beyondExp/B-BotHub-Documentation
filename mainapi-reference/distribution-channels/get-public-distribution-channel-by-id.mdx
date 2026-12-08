@@ -85,14 +85,14 @@ Returns a single distribution channel object with full configuration.
 ## Example Request
 
 ```bash cURL
-curl --location 'https://api.b-bot.space/api/v3/public/distribution-channels/abc123' \
+curl --location 'https://api.beyond-bot.ch/api/v3/public/distribution-channels/abc123' \
 --header 'X-API-Key: your-admin-api-key'
 ```
 
 ```javascript JavaScript
 const channelId = 'abc123';
 const response = await fetch(
-  `https://api.b-bot.space/api/v3/public/distribution-channels/${channelId}`,
+  `https://api.beyond-bot.ch/api/v3/public/distribution-channels/${channelId}`,
   {
     method: 'GET',
     headers: {
@@ -110,7 +110,7 @@ console.log(distributionChannel);
 import requests
 
 channel_id = "abc123"
-url = f"https://api.b-bot.space/api/v3/public/distribution-channels/{channel_id}"
+url = f"https://api.beyond-bot.ch/api/v3/public/distribution-channels/{channel_id}"
 headers = {
     "X-API-Key": "your-admin-api-key",
     "Content-Type": "application/json"

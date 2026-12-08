@@ -41,13 +41,13 @@ Choose once, hourly, daily, weekly, monthly, or a custom cron expression. The sc
 
 The Hub creates a webhook URL after the task is saved so an external system can trigger the task on demand:
 
-- **Endpoint**: `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (for example `https://api.b-bot.space/api/v0/webhook/invoke_assistant/{task_id}` or `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
+- **Endpoint**: `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (for example `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
 - **Authentication**: Send your B-Bot API key in the `bbot-api-key` header (or `X-API-Key` / `Authorization: Bearer <bbot-api-key>`).
 - **Request body**: No body is required.
 - **Response**: Returns `200 OK` (`{"message": "Assistant invocation triggered via webhook for task <task_id>."}`) and executes the task in the background. If the task is paused/inactive, the endpoint reports that it is inactive without starting a run.
 
 ```bash cURL
-curl -X POST "https://api.b-bot.space/api/v0/webhook/invoke_assistant/<TASK_ID>" \
+curl -X POST "https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/<TASK_ID>" \
   -H "bbot-api-key: $BBOT_API_KEY"
 ```
 

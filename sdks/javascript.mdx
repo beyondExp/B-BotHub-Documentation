@@ -20,21 +20,21 @@ npm install @beyond-bot-ai/sdk
 Initialize the client with your B-Bot API key and your deployment's API base URL.
 
 <Note>
-**Deployment-specific API URL:** Match `apiUrl` to the Hub you use (for example, `https://api.b-bot.space/api/v2` for `hub.b-bot.space` or `https://api.beyond-bot.ch/api/v2` for `hub.beyond-bot.ch`). You can copy the exact **API Base URL** directly from any API Distribution Channel card in Hub.
+**Deployment-specific API URL:** Point `apiUrl` to your Hub deployment's API base URL (default production: `https://api.beyond-bot.ch/api/v2` for `hub.beyond-bot.ch`). You can copy the exact **API Base URL** directly from any API Distribution Channel card in Hub.
 </Note>
 
 ```typescript
 import { BBotClient } from "@beyond-bot-ai/sdk";
 
 const client = new BBotClient({
-  apiUrl: process.env.BBOT_API_URL ?? "https://api.b-bot.space/api/v2",
+  apiUrl: process.env.BBOT_API_URL ?? "https://api.beyond-bot.ch/api/v2",
   apiKey: process.env.BBOT_API_KEY, // Starts with bbot_
 });
 ```
 
 ### Getting Your API Key
 
-1. Open your B-Bot Hub (for example [hub.b-bot.space](https://hub.b-bot.space) or your dedicated deployment).
+1. Open your B-Bot Hub ([hub.beyond-bot.ch](https://hub.beyond-bot.ch) or your dedicated deployment).
 2. Open **Keys** in the Hub navigation.
 3. On the **Personal** tab, scroll to **Personal B-Bot API keys**.
 4. Click **Create key**, give it a label, and copy the key (`bbot_...`).
@@ -244,7 +244,7 @@ await client.streamRun(
 ## Common Pitfalls
 
 ### 1. Wrong deployment `apiUrl`
-Keys created on a dedicated deployment (such as `hub.beyond-bot.ch`) must be sent to that deployment's API base URL (e.g. `https://api.beyond-bot.ch/api/v2`), not `https://api.b-bot.space/api/v2`. Check the **API Base URL** shown in your API channel card.
+Make sure `apiUrl` matches the Hub where you created your API key (for example `https://api.beyond-bot.ch/api/v2` for `hub.beyond-bot.ch`). Always check the **API Base URL** shown in your API channel card.
 
 ### 2. Stateless background runs with `on_completion: "delete"`
 LangGraph's default for stateless `POST /runs` is `on_completion: "delete"`, which removes the thread after completion. `client.startRun()` and `client.run()` default to `on_completion: "keep"` so `getRunResult()` can always read the final answer.

@@ -41,13 +41,13 @@ Scegli un'esecuzione singola, oraria, giornaliera, settimanale, mensile o un'esp
 
 L'Hub crea un URL webhook dopo il salvataggio dell'Attività, così un sistema esterno può avviarla su richiesta:
 
-- **Endpoint**: `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (ad esempio `https://api.b-bot.space/api/v0/webhook/invoke_assistant/{task_id}` o `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
+- **Endpoint**: `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (ad esempio `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
 - **Autenticazione**: invia la tua chiave API B-Bot nell'intestazione `bbot-api-key` (o `X-API-Key` / `Authorization: Bearer <bbot-api-key>`).
 - **Corpo della richiesta**: nessun corpo richiesto.
 - **Risposta**: restituisce `200 OK` (`{"message": "Assistant invocation triggered via webhook for task <task_id>."}`) ed esegue l'Attività in background. Se l'Attività è sospesa/inattiva, l'endpoint segnala lo stato inattivo senza avviare alcuna esecuzione.
 
 ```bash cURL
-curl -X POST "https://api.b-bot.space/api/v0/webhook/invoke_assistant/<TASK_ID>" \
+curl -X POST "https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/<TASK_ID>" \
   -H "bbot-api-key: $BBOT_API_KEY"
 ```
 

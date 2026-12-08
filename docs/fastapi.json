@@ -6,8 +6,8 @@
   },
   "servers": [
     {
-      "url": "https://api.b-bot.space/api/v2/",
-      "description": "Default B-Bot Hub deployment (hub.b-bot.space). Dedicated deployments use their own host (for example https://api.beyond-bot.ch/api/v2/ for hub.beyond-bot.ch); check the API Base URL shown in your API Distribution Channel card."
+      "url": "https://api.beyond-bot.ch/api/v2",
+      "description": "B-Bot Hub Production API (hub.beyond-bot.ch). Dedicated/custom deployments use their own host; check the API Base URL shown in your API Distribution Channel card."
     }
   ],
   "security": [
@@ -245,10 +245,10 @@
             "description": "The ID of the distribution channel.",
             "required": true,
             "schema": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Channel ID",
-            "description": "The ID of the distribution channel."
+              "type": "string",
+              "format": "uuid",
+              "title": "Channel ID",
+              "description": "The ID of the distribution channel."
             },
             "name": "channel_id",
             "in": "path"
@@ -289,10 +289,10 @@
             "description": "The ID of the distribution channel.",
             "required": true,
             "schema": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Channel ID",
-            "description": "The ID of the distribution channel."
+              "type": "string",
+              "format": "uuid",
+              "title": "Channel ID",
+              "description": "The ID of the distribution channel."
             },
             "name": "channel_id",
             "in": "path"
@@ -341,10 +341,10 @@
             "description": "The ID of the distribution channel.",
             "required": true,
             "schema": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Channel ID",
-            "description": "The ID of the distribution channel."
+              "type": "string",
+              "format": "uuid",
+              "title": "Channel ID",
+              "description": "The ID of the distribution channel."
             },
             "name": "channel_id",
             "in": "path"
@@ -409,10 +409,10 @@
             "schema": {
               "anyOf": [
                 {
-            "type": "string",
-            "format": "uuid",
-            "title": "Channel ID",
-            "description": "The ID of the distribution channel."
+                  "type": "string",
+                  "format": "uuid",
+                  "title": "Channel ID",
+                  "description": "The ID of the distribution channel."
                 },
                 {
                   "type": "string",
@@ -860,7 +860,12 @@
             }
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.beyond-bot.ch/api"
+        }
+      ]
     },
     "/v1/get_expert/{expert_id}": {
       "get": {
@@ -939,7 +944,12 @@
             }
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.beyond-bot.ch/api"
+        }
+      ]
     },
     "/v1/create_expert": {
       "post": {
@@ -1033,7 +1043,12 @@
             }
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.beyond-bot.ch/api"
+        }
+      ]
     },
     "/v1/experts/{expert_id}": {
       "put": {
@@ -1321,7 +1336,12 @@
             }
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.beyond-bot.ch/api"
+        }
+      ]
     },
     "/v1/get_template_experts": {
       "get": {
@@ -1413,7 +1433,12 @@
             }
           }
         }
-      }
+      },
+      "servers": [
+        {
+          "url": "https://api.beyond-bot.ch/api"
+        }
+      ]
     },
     "/threads": {
       "post": {
@@ -3613,13 +3638,32 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "run_id": { "type": "string" },
-                    "thread_id": { "type": "string" },
-                    "status": { "type": "string" },
-                    "done": { "type": "boolean" },
-                    "output": { "type": ["string", "null"] },
-                    "messages": { "type": "array", "items": {} },
-                    "interrupts": { "type": "array", "items": {} }
+                    "run_id": {
+                      "type": "string"
+                    },
+                    "thread_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "done": {
+                      "type": "boolean"
+                    },
+                    "output": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "interrupts": {
+                      "type": "array",
+                      "items": {}
+                    }
                   }
                 }
               }
@@ -3676,13 +3720,32 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "run_id": { "type": "string" },
-                    "thread_id": { "type": "string" },
-                    "status": { "type": "string" },
-                    "done": { "type": "boolean" },
-                    "output": { "type": ["string", "null"] },
-                    "messages": { "type": "array", "items": {} },
-                    "interrupts": { "type": "array", "items": {} }
+                    "run_id": {
+                      "type": "string"
+                    },
+                    "thread_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "done": {
+                      "type": "boolean"
+                    },
+                    "output": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "interrupts": {
+                      "type": "array",
+                      "items": {}
+                    }
                   }
                 }
               }

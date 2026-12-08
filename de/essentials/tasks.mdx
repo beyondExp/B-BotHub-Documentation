@@ -34,13 +34,13 @@ Wählen Sie einmalig, stündlich, täglich, wöchentlich, monatlich oder einen b
 
 Nach dem Speichern erstellt der Hub eine Webhook-URL, damit ein externes System die Aufgabe bei Bedarf auslösen kann:
 
-- **Endpunkt**: `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (zum Beispiel `https://api.b-bot.space/api/v0/webhook/invoke_assistant/{task_id}` oder `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
+- **Endpunkt**: `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (zum Beispiel `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
 - **Authentifizierung**: Senden Sie Ihren B-Bot API-Key im Header `bbot-api-key` (oder `X-API-Key` / `Authorization: Bearer <bbot-api-key>`).
 - **Request-Body**: Kein Body erforderlich.
 - **Antwort**: Gibt `200 OK` (`{"message": "Assistant invocation triggered via webhook for task <task_id>."}`) zurück und führt die Aufgabe im Hintergrund aus. Ist die Aufgabe pausiert/inaktiv, meldet der Endpunkt den inaktiven Status, ohne einen Lauf zu starten.
 
 ```bash cURL
-curl -X POST "https://api.b-bot.space/api/v0/webhook/invoke_assistant/<TASK_ID>" \
+curl -X POST "https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/<TASK_ID>" \
   -H "bbot-api-key: $BBOT_API_KEY"
 ```
 
