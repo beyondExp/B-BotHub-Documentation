@@ -56,13 +56,36 @@ Save the channel before using its preview or copying its generated embed code. E
 
 ## API
 
-The API channel exposes the Agent for programmatic use. The channel dialog controls which knowledge write actions are disabled:
+The API channel exposes the Agent for programmatic integration via MainAPI (`/api/v2`). The channel dialog controls which knowledge write actions are disabled:
 
 - Edit single line
 - Edit multiple lines
 - Create document
 
-The dialog does not display or generate example API endpoints. Use the API reference provided for your deployment when implementing a client.
+Saved API channels and the channel dialog display the active deployment's **API Base URL** (for example `https://api.b-bot.space/api/v2` on `hub.b-bot.space` or `https://api.beyond-bot.ch/api/v2` on `hub.beyond-bot.ch`) along with a copyable cURL quickstart.
+
+### Authentication & Runtime Behavior
+
+- **Authentication**: Send your personal B-Bot API key (created under **Keys → Personal → Personal B-Bot API keys**) via `bbot-api-key: <key>`, `X-API-Key: <key>`, or `Authorization: Bearer <key>`.
+- **Channel hydration**: When you call `POST /api/v2/runs`, `POST /api/v2/runs/wait`, or `POST /api/v2/threads/{thread_id}/runs` with `channel_id` (or `assistant_id`), MainAPI automatically hydrates the channel's connected apps, system instructions, model settings, and `entity_id` (or resolves a per-user namespace when you pass `end_user_id`).
+- **Tool guardrails & HITL**: Channel-level `blacklist` and `interrupt` rules are enforced server-side for both Composio and MCP tools. If a run pauses for Human-in-the-Loop approval, resume the thread with `POST /api/v2/threads/{thread_id}/runs` and `command: { "resume": { "type": "accept" | "reject" | "edit" | "response" } }`.
+- **Background runs & results**: Start async jobs with `POST /api/v2/runs` and `"on_completion": "keep"`, then poll `GET /api/v2/runs/{run_id}/result` (or `GET /api/v2/threads/{thread_id}/runs/{run_id}/result`) for the typed status, final text output, messages, and any pending interrupts.
+- **Idempotency**: Include an `Idempotency-Key` header on `POST` run requests to safely retry without triggering duplicate runs.
+- **Secret redaction**: Sensitive credentials (such as embed password hashes and private MCP auth headers) are automatically redacted from channel read responses.
+
+```bash cURL
+curl -X POST "<API_BASE_URL>/runs/wait" \
+  -H "Content-Type: application/json" \
+  -H "bbot-api-key: $BBOT_API_KEY" \
+  -H "Idempotency-Key: req-001" \
+  -d '{
+    "channel_id": "<YOUR_CHANNEL_ID>",
+    "on_completion": "keep",
+    "input": {
+      "messages": [{ "role": "user", "content": "Hello!" }]
+    }
+  }'
+```
 
 ## Tasks
 

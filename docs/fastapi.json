@@ -6,12 +6,16 @@
   },
   "servers": [
     {
-      "url": "https://api.b-bot.space/api/v2/"
+      "url": "https://api.b-bot.space/api/v2/",
+      "description": "Default B-Bot Hub deployment (hub.b-bot.space). Dedicated deployments use their own host (for example https://api.beyond-bot.ch/api/v2/ for hub.beyond-bot.ch); check the API Base URL shown in your API Distribution Channel card."
     }
   ],
   "security": [
     {
       "apiKey": []
+    },
+    {
+      "bearerAuth": []
     }
   ],
   "tags": [
@@ -3385,8 +3389,19 @@
           "Stateless Runs"
         ],
         "summary": "Create Run, Wait for Output",
-        "description": "Create a run in a new thread. Wait for the final output and then return it.",
+        "description": "Create a run in a new thread, wait for the final output, and return it. Accepts `channel_id` (or `assistant_id`) and automatically hydrates the channel's connected apps, tool policies, and `entity_id` (or derives a per-user scope from `end_user_id`). Supports the optional `Idempotency-Key` header for safe retries.",
         "operationId": "wait_run_stateless_runs_wait_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional idempotency key to prevent duplicate runs on retry. Replaying the same key with the same payload returns the original run; reusing it with a different payload returns 409.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3453,8 +3468,19 @@
           "Stateless Runs"
         ],
         "summary": "Create Background Run",
-        "description": "Create a run in a new thread, return the run ID immediately. Don't wait for the final run output.",
+        "description": "Create a run in a new thread and return the run metadata (`run_id`, `thread_id`, `status`) immediately. Pass `\"on_completion\": \"keep\"` so the final answer remains readable via `GET /runs/{run_id}/result`. Accepts `channel_id` (or `assistant_id`), automatically hydrates channel apps and `entity_id`, and supports the optional `Idempotency-Key` header.",
         "operationId": "run_stateless_runs_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional idempotency key to prevent duplicate runs on retry.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3504,6 +3530,166 @@
           },
           "422": {
             "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "Stateless Runs"
+        ],
+        "summary": "Get Background Run",
+        "description": "Look up a background run by `run_id` alone (MainAPI resolves the owning `thread_id` automatically for your tenant).",
+        "operationId": "get_background_run_runs_run_id_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "The ID of the run.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/result": {
+      "get": {
+        "tags": [
+          "Stateless Runs"
+        ],
+        "summary": "Get Background Run Result",
+        "description": "Fetch the typed status, final assistant text (`output`), `messages`, and any pending HITL `interrupts` for a background run by `run_id`. Start the run with `\"on_completion\": \"keep\"` so the thread state remains readable after completion.",
+        "operationId": "get_background_run_result_runs_run_id_result_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "The ID of the run.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run_id": { "type": "string" },
+                    "thread_id": { "type": "string" },
+                    "status": { "type": "string" },
+                    "done": { "type": "boolean" },
+                    "output": { "type": ["string", "null"] },
+                    "messages": { "type": "array", "items": {} },
+                    "interrupts": { "type": "array", "items": {} }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/threads/{thread_id}/runs/{run_id}/result": {
+      "get": {
+        "tags": [
+          "Thread Runs"
+        ],
+        "summary": "Get Thread Run Result",
+        "description": "Fetch the typed status, final assistant text (`output`), `messages`, and pending HITL `interrupts` for a run on a known thread.",
+        "operationId": "get_thread_run_result_threads_thread_id_runs_run_id_result_get",
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "path",
+            "required": true,
+            "description": "The ID of the thread.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "The ID of the run.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run_id": { "type": "string" },
+                    "thread_id": { "type": "string" },
+                    "status": { "type": "string" },
+                    "done": { "type": "boolean" },
+                    "output": { "type": ["string", "null"] },
+                    "messages": { "type": "array", "items": {} },
+                    "interrupts": { "type": "array", "items": {} }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
@@ -4264,8 +4450,9 @@
           "System"
         ],
         "summary": "Health Check",
-        "description": "Check the health status of the server. Optionally check database connectivity.",
+        "description": "Public health check endpoint. Does not require an API key.",
         "operationId": "health_check_ok_get",
+        "security": [],
         "parameters": [
           {
             "name": "check_db",
@@ -4705,7 +4892,7 @@
             "minLength": 1,
             "format": "uri-reference",
             "title": "Webhook",
-            "description": "Webhook to call after LangGraph API call is done."
+            "description": "Accepted by the request schema, but outbound run-completion webhook delivery is not yet dispatched automatically. Use `on_completion: \"keep\"` and poll `GET /runs/{run_id}/result` (or stream the run) to read results."
           },
           "interrupt_before": {
             "anyOf": [
@@ -5210,7 +5397,7 @@
             "minLength": 1,
             "format": "uri-reference",
             "title": "Webhook",
-            "description": "Webhook to call after LangGraph API call is done."
+            "description": "Accepted by the request schema, but outbound run-completion webhook delivery is not yet dispatched automatically. Use `on_completion: \"keep\"` and poll `GET /runs/{run_id}/result` (or stream the run) to read results."
           },
           "interrupt_before": {
             "anyOf": [
@@ -5469,7 +5656,7 @@
             "minLength": 1,
             "format": "uri-reference",
             "title": "Webhook",
-            "description": "Webhook to call after LangGraph API call is done."
+            "description": "Accepted by the request schema, but outbound run-completion webhook delivery is not yet dispatched automatically. Use `on_completion: \"keep\"` and poll `GET /runs/{run_id}/result` (or stream the run) to read results."
           },
           "interrupt_before": {
             "anyOf": [
@@ -6880,13 +7067,14 @@
     "securitySchemes": {
       "bearerAuth": {
         "type": "http",
-        "scheme": "bearer"
+        "scheme": "bearer",
+        "description": "Accepts either an OIDC JWT or a personal B-Bot API key (`Authorization: Bearer bbot_...`)."
       },
       "apiKey": {
         "type": "apiKey",
         "name": "bbot-api-key",
         "in": "header",
-        "description": "API key for authentication"
+        "description": "Personal B-Bot API key (created under Keys -> Personal -> Personal B-Bot API keys). `X-API-Key` is also accepted as an alias."
       }
     }
   }

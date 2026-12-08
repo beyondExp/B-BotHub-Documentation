@@ -225,6 +225,7 @@
                   "mainapi-reference/thread-runs/create-run-stream-output",
                   "mainapi-reference/thread-runs/create-run-wait-for-output",
                   "mainapi-reference/thread-runs/get-run",
+                  "mainapi-reference/thread-runs/get-run-result",
                   "mainapi-reference/thread-runs/delete-run",
                   "mainapi-reference/thread-runs/join-run",
                   "mainapi-reference/thread-runs/join-run-stream",
@@ -238,6 +239,8 @@
                   "mainapi-reference/stateless-runs/create-run-stream-output",
                   "mainapi-reference/stateless-runs/create-run-wait-for-output",
                   "mainapi-reference/stateless-runs/create-background-run",
+                  "mainapi-reference/stateless-runs/get-run",
+                  "mainapi-reference/stateless-runs/get-run-result",
                   "mainapi-reference/stateless-runs/create-run-batch"
                 ]
               },

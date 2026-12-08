@@ -3,7 +3,7 @@ title: "Javascript / TypeScript SDK"
 description: "Use the official B-Bot SDK to integrate AI capabilities into your Javascript/TypeScript applications."
 ---
 
-The **B-Bot SDK** (`@beyond-bot-ai/sdk`) is the official way to interact with the B-Bot Platform. It provides a type-safe interface to manage Distribution Channels (Assistants), Threads, and Runs, built on top of the [LangGraph SDK](https://langchain-ai.github.io/langgraph/) but adapted for B-Bot's terminology.
+The **B-Bot SDK** (`@beyond-bot-ai/sdk`) is the official way to interact with the B-Bot Platform. It provides a type-safe interface for Distribution Channels (Assistants), Threads, Background Runs, Human-in-the-Loop (HITL) approvals, and Real-Time Streaming.
 
 <Card title="NPM Package" icon="npm" href="https://www.npmjs.com/package/@beyond-bot-ai/sdk">
   View on NPM
@@ -17,54 +17,124 @@ npm install @beyond-bot-ai/sdk
 
 ## Quick Start
 
-Initialize the client with your B-Bot API Key. The SDK is pre-configured to connect to the B-Bot API.
+Initialize the client with your B-Bot API key and your deployment's API base URL.
+
+<Note>
+**Deployment-specific API URL:** Match `apiUrl` to the Hub you use (for example, `https://api.b-bot.space/api/v2` for `hub.b-bot.space` or `https://api.beyond-bot.ch/api/v2` for `hub.beyond-bot.ch`). You can copy the exact **API Base URL** directly from any API Distribution Channel card in Hub.
+</Note>
 
 ```typescript
 import { BBotClient } from "@beyond-bot-ai/sdk";
 
 const client = new BBotClient({
-  apiKey: "bbot_your_api_key_here" // Your B-Bot API Key
+  apiUrl: process.env.BBOT_API_URL ?? "https://api.b-bot.space/api/v2",
+  apiKey: process.env.BBOT_API_KEY, // Starts with bbot_
 });
 ```
 
 ### Getting Your API Key
 
-1. Go to [B-Bot Hub](https://hub.b-bot.space)
-2. Navigate to **Settings** → **API Keys**
-3. Click **Create New API Key**
-4. Copy the key (starts with `bbot_`)
-5. Store it securely (treat it like a password!)
+1. Open your B-Bot Hub (for example [hub.b-bot.space](https://hub.b-bot.space) or your dedicated deployment).
+2. Open **Keys** in the Hub navigation.
+3. On the **Personal** tab, scroll to **Personal B-Bot API keys**.
+4. Click **Create key**, give it a label, and copy the key (`bbot_...`).
+5. Store it securely in an environment variable or secret manager.
 
 <Warning>
-Never commit your API key to version control. Use environment variables:
+Never commit your API key to version control or expose it in browser code. MainAPI accepts `bbot-api-key`, `X-API-Key`, and `Authorization: Bearer <bbot-api-key>` headers.
+</Warning>
+
+## Automation & Background Runs (Recommended for Backends)
+
+For backend integrations (e.g. email pipelines, ticket triage, webhooks, batch jobs), use `client.run()`, `client.startRun()`, and `client.getRunResult()`.
+
+When you pass `channel_id` (or `assistant_id`):
+- MainAPI **automatically loads the channel's connected apps** (e.g. Gmail, HubSpot, MCP servers), system prompt, model settings, and tool policies (`blacklist` / `interrupt`).
+- MainAPI **automatically derives `entity_id`** from the channel owner or from `endUserId` (scoped to your tenant + expert), so you do not need to manually extract `entity_id` from channel config.
+- Background runs default to `on_completion: "keep"` so results remain readable via `GET /api/v2/runs/{run_id}/result`.
+- Pass `idempotencyKey` (`Idempotency-Key` header) to safely retry without duplicating runs.
+
+### One-call run and typed result
+
 ```typescript
-const client = new BBotClient({
-  apiKey: process.env.BBOT_API_KEY
+const result = await client.run(
+  "your-api-channel-id",
+  {
+    messages: [{ role: "user", content: "Summarize today's urgent support emails." }],
+  },
+  {
+    endUserId: "customer-42", // Optional: isolates long-term memory per end user
+    idempotencyKey: "triage-2026-12-07-batch-1", // Optional: safe retry key
+    pollIntervalMs: 500,
+    timeoutMs: 120_000,
+  }
+);
+
+console.log(result.status); // "success" | "interrupted" | "error"
+console.log(result.output); // Final assistant text
+```
+
+### Asynchronous start + later lookup
+
+```typescript
+// 1. Start in background (returns immediately with run_id & thread_id)
+const started = await client.startRun(
+  "your-api-channel-id",
+  { messages: [{ role: "user", content: "Prepare draft reply for ticket #1042" }] },
+  { idempotencyKey: "ticket-1042" }
+);
+
+// 2. Fetch typed status & output later (threadId is optional)
+const result = await client.getRunResult(started.run_id, {
+  threadId: started.thread_id,
+});
+
+// Or wait until terminal status
+const finalResult = await client.waitForRun(started.run_id, {
+  threadId: started.thread_id,
 });
 ```
-</Warning>
+
+### Handling Human-in-the-Loop (HITL) Tool Approvals
+
+If a tool is configured in the channel's `interrupt` list (for example `GMAIL_SEND_EMAIL`), the run pauses with `result.status === "interrupted"` and `result.interrupts` populated. Resume the thread with `client.resumeRun()`:
+
+```typescript
+if (result.interrupts.length > 0) {
+  // Inspect result.interrupts[0] and collect human approval in your app, then resume:
+  const resumed = await client.resumeRun(
+    result.thread_id,
+    "your-api-channel-id",
+    { type: "accept" }, // Or { type: "reject" }, { type: "edit", args: { ... } }, { type: "response", args: "..." }
+    { idempotencyKey: `resume-${result.run_id}` }
+  );
+  console.log(resumed.output);
+}
+```
 
 ## Core Concepts
 
 ### 1. Distribution Channels
-In B-Bot, AI Assistants are exposed as **Distribution Channels**. You can search, retrieve, and manage them using the `client.distributionChannels` property.
+
+In B-Bot, published Agents are exposed as **Distribution Channels** (mapped to LangGraph assistants). Both `channel_id` and `assistant_id` are accepted by run endpoints.
 
 ```typescript
 // Search for available channels
 const channels = await client.distributionChannels.search({
   limit: 10,
-  offset: 0
+  offset: 0,
 });
 
-// Get a specific channel by assistant_id
-const channel = await client.distributionChannels.get("assistant-id");
+// Get a specific channel (normalizes channel.channel_id)
+const channel = await client.getChannel("your-channel-id");
 
-// Extract entity_id from channel config (required for runs)
-const entityId = channel.config?.configurable?.entity_id;
+// Optional: extract explicit entity_id if present (MainAPI derives it automatically when omitted)
+const entityId = client.getEntityId(channel);
 ```
 
 ### 2. Threads
-Threads persist the state of a conversation. Every interaction happens within a thread.
+
+Threads persist conversation history across multiple turns.
 
 ```typescript
 // Create a new thread
@@ -73,81 +143,61 @@ const thread = await client.threads.create();
 // Add initial messages to the thread state
 await client.threads.updateState(thread.thread_id, {
   values: {
-    messages: [
-      { role: "user", content: "Hello, B-Bot!" }
-    ]
-  }
+    messages: [{ role: "user", content: "Hello, B-Bot!" }],
+  },
 });
 ```
 
-### 3. Streaming Runs (Recommended)
+### 3. Streaming Runs (Recommended for Chat UIs)
 
 <Warning>
-**Important:** B-Bot sends **cumulative content** in `messages/partial` events (e.g., "Hello", "Hello!", "Hello! How"), not individual tokens. Your `onMessage` callback should **replace** the content, not append it.
+**Important:** B-Bot sends **cumulative content** in `messages/partial` events (e.g. `"Hello"`, `"Hello!"`, `"Hello! How"`), not individual delta tokens. Your `onMessage` callback should **replace** the displayed content when `isCumulative === true`, not append it.
 </Warning>
 
-The SDK includes a powerful **Streaming Handler** (`client.streamRun`) that simplifies processing real-time events like token streaming, tool execution, and state updates.
+`client.streamRun()` streams real-time tokens, tool events, todos, and files through B-Bot's Synapse stream proxy.
 
 ```typescript
-// Get the channel first to extract entity_id
-const channel = await client.distributionChannels.get("assistant-id");
-const entityId = channel.config?.configurable?.entity_id;
+const thread = await client.threads.create();
 
-// Stream a run (this waits until the stream completes)
 await client.streamRun(
-  "thread-id",
-  channel.assistant_id, // Use assistant_id from the channel
+  thread.thread_id,
+  "your-channel-id",
   {
-    messages: [
-      { role: "user", content: "Write a short poem about AI." }
-    ]
+    messages: [{ role: "user", content: "Write a short poem about AI." }],
   },
   {
-    // Handle real-time token streaming
-    // isCumulative=true means REPLACE content, don't append
     onMessage: (content, isCumulative) => {
       if (isCumulative) {
-        // Replace the entire message content
         setStreamingContent(content);
       } else {
-        // Append (rare case)
-        setStreamingContent(prev => prev + content);
+        setStreamingContent((prev) => prev + content);
       }
     },
-    // Handle tool execution events
     onToolEvent: (event) => {
-      console.log("\n[Tool Running]:", event.tool_name);
+      console.log("[Tool Running]:", event.tool_name ?? event.name);
     },
-    // Handle completion
-    onUpdate: (messages) => {
-      console.log("\n[Done]");
+    onUpdate: () => {
+      console.log("[Done]");
     },
-    onError: (err) => console.error("Error:", err)
+    onError: (err) => console.error("Error:", err),
   },
-  { entity_id: entityId } // Pass entity_id from channel config
+  // Optional: pass endUserId + expertId for per-user memory, or omit to use the channel default
+  { endUserId: "customer-42", expertId: 77 }
 );
 ```
 
 ### Manual Streaming (Advanced)
 
-If you need lower-level control over the stream:
+If you need lower-level access to the LangGraph SSE stream:
 
 ```typescript
-const stream = await client.runs.stream(
-  threadId,
-  assistantId, // Note: Use assistant_id, not channel_id
-  {
-    input: {
-      messages: [
-        { role: "user", content: "Help me with marketing." }
-      ],
-      entity_id: entityId // Required by B-Bot graph
-    },
-    streamMode: ["values", "messages"]
-  }
-);
+const stream = client.runs.stream(thread.thread_id, "your-channel-id", {
+  input: {
+    messages: [{ role: "user", content: "Help me with marketing." }],
+  },
+  streamMode: ["values", "messages"],
+});
 
-// This blocks until the stream completes
 for await (const chunk of stream) {
   console.log(chunk.event, chunk.data);
 }
@@ -155,81 +205,60 @@ for await (const chunk of stream) {
 
 ## State Management (Todos & Files)
 
-The SDK automatically extracts structured data like **Todos** and **Files** generated by the AI.
+`streamRun` automatically extracts structured **Todos** and **Files** emitted by DeepAgents:
 
 ```typescript
 await client.streamRun(
-  threadId, 
-  assistantId, 
-  { messages: [...] }, 
+  thread.thread_id,
+  "your-channel-id",
+  { messages: [{ role: "user", content: "Draft a quarterly report." }] },
   {
-    // Called when the AI creates or updates todos
     onTodosUpdate: (todos) => {
       console.log("Active Todos:", todos);
     },
-    // Called when the AI generates files
     onFilesUpdate: (files) => {
-      // files is a map of { filename: content }
       for (const [name, content] of Object.entries(files)) {
         saveFile(name, content);
       }
-    }
-  },
-  { entity_id: entityId }
+    },
+  }
 );
 ```
 
 ## Debugging
 
-If `onMessage` is not being called or you're not receiving events, enable debug mode:
+Enable `debug: true` in `streamRun` to log chunks, event names, and parsed payloads:
 
 ```typescript
 await client.streamRun(
-  threadId,
-  assistantId,
-  { messages: [...] },
+  thread.thread_id,
+  "your-channel-id",
+  { messages: [{ role: "user", content: "Hello" }] },
   {
-    onMessage: (content, isCumulative) => {
-      console.log("Received:", content);
-    }
+    onMessage: (content) => console.log("Received:", content),
   },
-  { 
-    entity_id: entityId,
-    debug: true // Enable detailed logging
-  }
+  { debug: true }
 );
 ```
 
-This will log:
-- Every chunk received from the stream
-- Event types and data structures
-- Content extraction process
-- Total chunks processed
-
 ## Common Pitfalls
 
-### 1. Missing `entity_id`
-B-Bot requires `entity_id` in the initial state. Always extract it from the channel config:
+### 1. Wrong deployment `apiUrl`
+Keys created on a dedicated deployment (such as `hub.beyond-bot.ch`) must be sent to that deployment's API base URL (e.g. `https://api.beyond-bot.ch/api/v2`), not `https://api.b-bot.space/api/v2`. Check the **API Base URL** shown in your API channel card.
 
-```typescript
-const channel = await client.distributionChannels.get(assistantId);
-const entityId = channel.config?.configurable?.entity_id;
-```
+### 2. Stateless background runs with `on_completion: "delete"`
+LangGraph's default for stateless `POST /runs` is `on_completion: "delete"`, which removes the thread after completion. `client.startRun()` and `client.run()` default to `on_completion: "keep"` so `getRunResult()` can always read the final answer.
 
-### 2. Using `channel_id` instead of `assistant_id`
-The API returns `assistant_id`, not `channel_id`. Use `channel.assistant_id`.
-
-### 3. Appending cumulative content
-B-Bot sends the full message so far in each chunk. Always **replace** content when `isCumulative=true`.
+### 3. Appending cumulative content during streaming
+B-Bot sends the full message text so far in each `messages/partial` chunk. Always **replace** the displayed string when `isCumulative` is `true`.
 
 ## Features
 
-*   **Native Terminology**: Uses `client.distributionChannels` instead of `client.assistants`.
-*   **Streaming Handler**: Built-in `streamRun` helper for easy real-time UI updates.
-*   **State Extraction**: Automatically extracts Todos and Files from stream events.
-*   **Auto-Configuration**: Pre-configured for `api.b-bot.space`.
-*   **Type Safety**: Full TypeScript support.
-*   **Cumulative Streaming**: Properly handles B-Bot's cumulative content streaming.
+- **Native Channel Runs**: `run()`, `startRun()`, `getRunResult()`, `waitForRun()`, and `resumeRun()` with automatic server-side app and `entity_id` hydration.
+- **Safe Retries**: First-class `idempotencyKey` (`Idempotency-Key` header) support.
+- **Streaming Handler**: Built-in `streamRun()` helper with cumulative text, tool events, audio chunks, todos, and files.
+- **End-User Memory Helpers**: `resolveEndUser()`, `rememberEndUser()`, `listEndUserMemories()`, and `forgetEndUserMemory()`.
+- **Type Safety**: Full TypeScript definitions.
 
 ## License
 

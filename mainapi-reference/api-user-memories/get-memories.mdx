@@ -16,14 +16,14 @@ So you never need (and cannot) pass a raw `entity_id`.
 
 ## Authentication
 
-Send your API key:
+Send your API key (HTTP headers are case-insensitive; `bbot-api-key` is recommended, and `X-API-Key` or `Authorization: Bearer <bbot-api-key>` are also accepted):
 
-<ParamField header="BBOT-API-Key" type="string">
-  Your BBOT API key
+<ParamField header="bbot-api-key" type="string">
+  Your B-Bot API key (created under **Keys → Personal → Personal B-Bot API keys**)
 </ParamField>
 
 <ParamField header="X-API-Key" type="string">
-  Alias header for your BBOT API key
+  Alias header for your B-Bot API key
 </ParamField>
 
 ## Query Parameters
