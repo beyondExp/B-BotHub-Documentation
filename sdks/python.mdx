@@ -1,0 +1,95 @@
+---
+title: "Python SDK"
+description: "Official b-bot-sdk for beyond-bot.ai API v3."
+---
+
+The **beyond-bot.ai Python SDK** (`b-bot-sdk`) provides a clean async client for **API v3** (`https://api.beyond-bot.ch/api/v3`) built directly on `httpx`.
+
+## Installation
+
+```bash
+pip install b-bot-sdk
+```
+
+## Quick Start
+
+```python
+import asyncio
+import os
+from bbot import BBotClient
+
+async def main():
+    client = BBotClient(
+        url=os.getenv("BBOT_API_URL", "https://api.beyond-bot.ch/api/v3"),
+        api_key=os.environ["BBOT_API_KEY"],
+    )
+    try:
+        # 1. Run a channel synchronously
+        result = await client.run(
+            "your-channel-id",
+            "Summarize today's urgent support emails.",
+            end_user_id="customer-42",
+            idempotency_key="triage-2026-12-09-01",
+        )
+        print(result["output"])
+
+        # 2. Approve a paused HITL run
+        if result["status"] == "awaiting_approval":
+            resumed = await client.approve_run(result["run_id"], decision="accept")
+            print(resumed["output"])
+    finally:
+        await client.aclose()
+
+asyncio.run(main())
+```
+
+## Async Runs & Streaming
+
+```python
+# Async background run + wait
+queued = await client.start_run("your-channel-id", "Prepare Q4 report.", idempotency_key="q4-1")
+final = await client.wait_for_run(queued["run_id"])
+print(final["output"])
+
+# Real-time streaming
+await client.stream_run(
+    "your-channel-id",
+    "Draft a concise customer reply.",
+    callbacks={
+        "on_message": lambda text, is_cumulative: print(text),
+        "on_tool_event": lambda evt: print("Tool:", evt),
+    },
+    end_user_id="customer-42",
+)
+```
+
+## Full Platform Coverage (API v3)
+
+```python
+# Agents & Channels
+agent = await client.agents.create({"name": "Compliance Officer", "profession": "Legal"})
+channel = await client.channels.create({"name": "Compliance API", "agent_id": agent["agent_id"], "type": "API"})
+
+# Knowledge Domains & Graph
+await client.knowledge_domains.create_document(
+    "domain-id",
+    title="FINMA Circular 2026/01",
+    content="Operational resilience requirements...",
+    tags=["compliance"],
+)
+search_results = await client.knowledge_domains.search("domain-id", "resilience")
+graph = await client.knowledge_domains.get_graph("domain-id", limit=100)
+
+# Podcasts & Images
+podcast = await client.podcasts.create(
+    {"domain_id": "domain-id", "agent_id": agent["agent_id"], "language": "de", "target_minutes": 8}
+)
+image = await client.generate_image("Minimalist Swiss alpine office", aspect_ratio="16:9")
+
+# End-User Memories & Tasks
+await client.memories.upsert("customer-42", "lang", expert_id=agent["agent_id"], value={"text": "de"}, layer="long")
+task = await client.tasks.create(
+    {"name": "Morning Digest", "instructions": "Summarize inbox", "agent_id": agent["agent_id"], "trigger": "webhook"}
+)
+await client.tasks.trigger(task["task_id"], idempotency_key="trig-1")
+```

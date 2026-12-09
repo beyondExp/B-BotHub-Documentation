@@ -1,0 +1,58 @@
+---
+title: "API v3 Overview"
+description: "Unified REST API for Agents, Distribution Channels, Runs, Knowledge Domains, Podcasts, Memories, and Tasks."
+icon: "bolt"
+---
+
+The **beyond-bot.ai API v3** provides a single, consistent REST interface at `https://api.beyond-bot.ch/api/v3`.
+
+## Base URL & Authentication
+
+- **Base URL:** `https://api.beyond-bot.ch/api/v3` (or your dedicated Hub deployment's `/api/v3` root).
+- **Authentication:** Create a personal API key under **Hub → Keys → Personal → Personal B-Bot API keys** (`bbot_...`) and pass it as a Bearer token:
+
+```bash
+Authorization: Bearer bbot_your_api_key
+```
+
+*(The `bbot-api-key` and `X-API-Key` headers are also accepted.)*
+
+## Core Concepts
+
+- **Agents (`/v3/agents`):** Your AI experts with instructions, models, and connected apps.
+- **Channels (`/v3/channels`):** Published entry points (`channel_id`) with enforced tool guardrails (`blacklist` / `interrupt`) and automatic secret redaction.
+- **Runs & Conversations (`/v3/runs`, `/v3/conversations/{conversation_id}`):** One unified endpoint supporting `mode: "sync"`, `"async"`, and `"stream"`, plus safe retries via `Idempotency-Key` and typed Human-in-the-Loop approvals via `POST /v3/runs/{run_id}/approve`.
+- **Knowledge Domains (`/v3/knowledge-domains`):** Manage documents, run search queries, and inspect extracted Neo4j Knowledge Graph entities and relationships.
+- **Podcasts & Media (`/v3/podcasts`, `/v3/images/generate`):** Generate AI podcasts from Knowledge Domains and AI images on demand.
+- **End-User Memories (`/v3/users/{end_user_id}/memories`):** Tenant-isolated memory per end user (`core`, `long`, `short`).
+- **Tasks (`/v3/tasks`):** Create, pause/resume, delete, and trigger scheduled (`cron`) or on-demand (`webhook`) tasks.
+
+## 30-Second Quickstart
+
+```bash cURL
+curl -X POST "https://api.beyond-bot.ch/api/v3/runs" \
+  -H "Authorization: Bearer $BBOT_API_KEY" \
+  -H "Idempotency-Key: req-001" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "channel_id": "YOUR_CHANNEL_ID",
+    "message": "Summarize today'\''s urgent emails.",
+    "end_user_id": "customer-42",
+    "mode": "sync"
+  }'
+```
+
+### Unified Error Format
+
+Every error response returns a structured envelope:
+
+```json
+{
+  "error": {
+    "code": "channel_not_found",
+    "message": "Channel '...' was not found or is not accessible.",
+    "request_id": "8e4c1d2b-...",
+    "details": null
+  }
+}
+```

@@ -39,20 +39,21 @@ Choose once, hourly, daily, weekly, monthly, or a custom cron expression. The sc
 
 ### Webhook
 
-The Hub creates a webhook URL after the task is saved so an external system can trigger the task on demand:
+The Hub creates a trigger endpoint after the task is saved so an external system can start the task on demand via **API v3**:
 
-- **Endpoint**: `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (for example `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
-- **Authentication**: Send your B-Bot API key in the `bbot-api-key` header (or `X-API-Key` / `Authorization: Bearer <bbot-api-key>`).
-- **Request body**: No body is required.
-- **Response**: Returns `200 OK` (`{"message": "Assistant invocation triggered via webhook for task <task_id>."}`) and executes the task in the background. If the task is paused/inactive, the endpoint reports that it is inactive without starting a run.
+- **Endpoint**: `POST https://api.beyond-bot.ch/api/v3/tasks/{task_id}/trigger` (or `<API_BASE_URL>/tasks/{task_id}/trigger` on your deployment).
+- **Authentication**: Send your B-Bot API key via `Authorization: Bearer <bbot-api-key>` (also accepts `bbot-api-key` or `X-API-Key`).
+- **Idempotency**: Optional `Idempotency-Key` header prevents duplicate task runs on retries.
+- **Response**: Returns `200 OK` (`{"task_id": "<task_id>", "triggered": true, "status": "queued"}`) and executes the task in the background. If the task is paused/inactive, the endpoint reports that it is inactive without starting a run.
 
 ```bash cURL
-curl -X POST "https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/<TASK_ID>" \
-  -H "bbot-api-key: $BBOT_API_KEY"
+curl -X POST "https://api.beyond-bot.ch/api/v3/tasks/<TASK_ID>/trigger" \
+  -H "Authorization: Bearer $BBOT_API_KEY" \
+  -H "Idempotency-Key: trigger-001"
 ```
 
 <Note>
-Task webhooks are **inbound triggers** that start a saved task. Outbound run-completion webhooks on `/api/v2/runs` (`webhook` field) are not yet dispatched automatically — for programmatic API runs, start the run with `"on_completion": "keep"` and poll `GET /api/v2/runs/{run_id}/result` or stream the run directly.
+Task triggers are **inbound webhooks** that start a saved task. For programmatic channel runs, call `POST /api/v3/runs` with `"mode": "sync"`, `"async"` (then poll `GET /api/v3/runs/{run_id}`), or `"stream"`.
 </Note>
 
 ### Polling

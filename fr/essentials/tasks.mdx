@@ -39,20 +39,21 @@ Choisissez une exécution unique, horaire, quotidienne, hebdomadaire, mensuelle 
 
 ### Webhook
 
-Le Hub crée une URL webhook après l’enregistrement afin qu’un système externe puisse déclencher la tâche à la demande :
+Le Hub crée un endpoint de déclenchement **API v3** après l’enregistrement afin qu’un système externe puisse démarrer la tâche à la demande :
 
-- **Endpoint** : `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (par exemple `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
-- **Authentification** : transmettez votre clé API B-Bot dans l’en-tête `bbot-api-key` (ou `X-API-Key` / `Authorization: Bearer <bbot-api-key>`).
-- **Corps de requête** : aucun corps requis.
-- **Réponse** : renvoie `200 OK` (`{"message": "Assistant invocation triggered via webhook for task <task_id>."}`) et exécute la tâche en arrière-plan. Si la tâche est suspendue/inactive, l’endpoint signale qu’elle est inactive sans démarrer d’exécution.
+- **Endpoint** : `POST https://api.beyond-bot.ch/api/v3/tasks/{task_id}/trigger` (ou `<API_BASE_URL>/tasks/{task_id}/trigger`).
+- **Authentification** : transmettez votre clé API B-Bot via `Authorization: Bearer <bbot-api-key>` (`bbot-api-key` et `X-API-Key` sont également acceptés).
+- **Idempotence** : un en-tête `Idempotency-Key` facultatif empêche les doublons lors des nouvelles tentatives.
+- **Réponse** : renvoie `200 OK` (`{"task_id": "<task_id>", "triggered": true, "status": "queued"}`) et exécute la tâche en arrière-plan. Si la tâche est suspendue/inactive, l’endpoint signale qu’elle est inactive sans démarrer d’exécution.
 
 ```bash cURL
-curl -X POST "https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/<TASK_ID>" \
-  -H "bbot-api-key: $BBOT_API_KEY"
+curl -X POST "https://api.beyond-bot.ch/api/v3/tasks/<TASK_ID>/trigger" \
+  -H "Authorization: Bearer $BBOT_API_KEY" \
+  -H "Idempotency-Key: trigger-001"
 ```
 
 <Note>
-Les webhooks de tâches sont des **déclencheurs entrants** qui lancent une tâche enregistrée. Les webhooks sortants de fin d’exécution sur `/api/v2/runs` (champ `webhook`) ne sont pas encore envoyés automatiquement : pour les appels API programmatiques, lancez l’exécution avec `"on_completion": "keep"` puis interrogez `GET /api/v2/runs/{run_id}/result` ou utilisez le streaming.
+Les déclencheurs de tâches sont des **webhooks entrants** qui lancent une tâche enregistrée. Pour les appels API programmatiques, utilisez `POST /api/v3/runs` avec `"mode": "sync"`, `"async"` (puis `GET /api/v3/runs/{run_id}`) ou `"stream"`.
 </Note>
 
 ### Polling

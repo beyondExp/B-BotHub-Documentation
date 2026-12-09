@@ -55,34 +55,32 @@ Enregistrez le canal avant d’utiliser son aperçu ou de copier le code d’int
 
 ## API
 
-Le canal API rend l’Agent accessible par programmation via MainAPI (`/api/v2`). La boîte de dialogue permet de désactiver les actions d’écriture de connaissances suivantes :
+Le canal API rend l’Agent accessible par programmation via l’**API v3** (`/api/v3`). La boîte de dialogue permet de désactiver les actions d’écriture de connaissances suivantes :
 
 - modifier une seule ligne ;
 - modifier plusieurs lignes ;
 - créer un document.
 
-Les canaux API enregistrés ainsi que la boîte de dialogue affichent l’**URL de base de l’API** du déploiement actif (par exemple `https://api.beyond-bot.ch/api/v2` pour `hub.beyond-bot.ch`) accompagnée d’un exemple cURL prêt à copier.
+Les canaux API enregistrés ainsi que la boîte de dialogue affichent l’**URL de base de l’API** du déploiement actif (par exemple `https://api.beyond-bot.ch/api/v3` pour `hub.beyond-bot.ch`) accompagnée d’un exemple cURL prêt à copier.
 
 ### Authentification et comportement à l’exécution
 
-- **Authentification** : transmettez votre clé API B-Bot personnelle (créée sous **Clés → Personnel → Clés API B-Bot personnelles**) via `bbot-api-key: <key>`, `X-API-Key: <key>` ou `Authorization: Bearer <key>`.
-- **Hydratation du canal** : lorsque vous appelez `POST /api/v2/runs`, `POST /api/v2/runs/wait` ou `POST /api/v2/threads/{thread_id}/runs` avec `channel_id` (ou `assistant_id`), MainAPI charge automatiquement les applications connectées du canal, les instructions système, les paramètres de modèle ainsi que `entity_id` (ou dérive un espace de mémoire dédié lorsque `end_user_id` est fourni).
-- **Garde-fous d’outils et HITL** : les règles `blacklist` et `interrupt` du canal sont appliquées côté serveur pour les outils Composio comme pour les outils MCP. Si une exécution se met en pause pour une validation humaine (HITL), reprenez le thread via `POST /api/v2/threads/{thread_id}/runs` avec `command: { "resume": { "type": "accept" | "reject" | "edit" | "response" } }`.
-- **Exécutions en arrière-plan et résultats** : lancez des tâches asynchrones avec `POST /api/v2/runs` et `"on_completion": "keep"`, puis interrogez `GET /api/v2/runs/{run_id}/result` (ou `GET /api/v2/threads/{thread_id}/runs/{run_id}/result`) pour obtenir le statut typé, la réponse finale, les messages et les éventuelles interruptions en attente.
-- **Idempotence** : ajoutez un en-tête `Idempotency-Key` sur vos requêtes `POST` de lancement afin de réessayer en toute sécurité sans créer de doublons.
+- **Authentification** : transmettez votre clé API B-Bot personnelle (créée sous **Clés → Personnel → Clés API B-Bot personnelles**) via `Authorization: Bearer <key>` (`bbot-api-key` et `X-API-Key` sont également acceptés).
+- **Exécutions unifiées** : appelez `POST /api/v3/runs` avec `channel_id`, `message` et `mode` (`"sync"`, `"async"` ou `"stream"`). MainAPI charge automatiquement les applications connectées du canal, les instructions système, les paramètres de modèle ainsi que l’espace mémoire isolé pour `end_user_id`.
+- **Garde-fous d’outils et HITL** : les règles `blacklist` et `interrupt` du canal sont appliquées côté serveur pour les outils Composio comme pour les outils MCP. Si une exécution se met en pause avec `status: "awaiting_approval"`, validez-la via `POST /api/v3/runs/{run_id}/approve` avec `decision: "accept" | "reject" | "ignore" | "edit" | "response"`.
+- **Exécutions en arrière-plan et résultats** : lancez des tâches asynchrones avec `"mode": "async"`, puis interrogez `GET /api/v3/runs/{run_id}` pour obtenir le statut typé, la réponse finale et les éventuelles `pending_approvals`.
+- **Idempotence** : ajoutez un en-tête `Idempotency-Key` sur vos requêtes `POST` afin de réessayer en toute sécurité sans créer de doublons.
 - **Masquage des secrets** : les données sensibles (telles que les hachages de mot de passe Embed et les en-têtes d’authentification MCP privés) sont automatiquement supprimées des réponses de lecture de canal.
 
 ```bash cURL
-curl -X POST "<API_BASE_URL>/runs/wait" \
+curl -X POST "<API_BASE_URL>/runs" \
   -H "Content-Type: application/json" \
-  -H "bbot-api-key: $BBOT_API_KEY" \
+  -H "Authorization: Bearer $BBOT_API_KEY" \
   -H "Idempotency-Key: req-001" \
   -d '{
     "channel_id": "<YOUR_CHANNEL_ID>",
-    "on_completion": "keep",
-    "input": {
-      "messages": [{ "role": "user", "content": "Bonjour !" }]
-    }
+    "message": "Bonjour !",
+    "mode": "sync"
   }'
 ```
 

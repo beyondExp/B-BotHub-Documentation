@@ -13,12 +13,11 @@
   },
   "favicon": "/favicon.png",
   "api": {
-    "openapi": "docs/fastapi.json",
+    "openapi": "docs/openapi-v3.json",
     "mdx": {
       "server": "https://api.beyond-bot.ch/api",
       "auth": {
-        "method": "key",
-        "name": "bbot-api-key"
+        "method": "bearer"
       }
     }
   },
@@ -153,137 +152,91 @@
             "tab": "SDKs",
             "groups": [
               {
-                "group": "SDKs",
+                "group": "SDKs (API v3)",
                 "pages": [
-                  "sdks/javascript"
+                  "sdks/javascript",
+                  "sdks/python"
                 ]
               }
             ]
           },
           {
-            "tab": "Main API",
+            "tab": "API v3",
             "groups": [
               {
-                "group": "API User Memories",
+                "group": "Getting Started",
                 "pages": [
-                  "mainapi-reference/api-user-memories/get-memories",
-                  "mainapi-reference/api-user-memories/upsert-memory",
-                  "mainapi-reference/api-user-memories/delete-memory"
+                  "api-v3/overview"
                 ]
               },
               {
-                "group": "Distribution Channels",
+                "group": "Runs, Conversations & HITL",
                 "pages": [
-                  "mainapi-reference/distribution-channels-metadata",
-                  "mainapi-reference/distribution-channels/create-distribution-channel",
-                  "mainapi-reference/distribution-channels/search-distribution-channels",
-                  "mainapi-reference/distribution-channels/count-distribution-channels",
-                  "mainapi-reference/distribution-channels/get-distribution-channel",
-                  "mainapi-reference/distribution-channels/delete-distribution-channel",
-                  "mainapi-reference/distribution-channels/patch-distribution-channel",
-                  "mainapi-reference/distribution-channels/get-distribution-channel-graph",
-                  "mainapi-reference/distribution-channels/get-distribution-channel-subgraphs",
-                  "mainapi-reference/distribution-channels/get-distribution-channel-subgraphs-by-namespace",
-                  "mainapi-reference/distribution-channels/get-distribution-channel-schemas",
-                  "mainapi-reference/distribution-channels/get-distribution-channel-versions",
-                  "mainapi-reference/distribution-channels/set-latest-distribution-channel-version"
+                  "api-v3/runs/create-run",
+                  "api-v3/runs/get-run",
+                  "api-v3/runs/approve-run",
+                  "api-v3/runs/get-conversation"
+                ]
+              },
+              {
+                "group": "Agents (Experts)",
+                "pages": [
+                  "api-v3/agents/list-agents",
+                  "api-v3/agents/get-agent",
+                  "api-v3/agents/create-agent",
+                  "api-v3/agents/update-agent",
+                  "api-v3/agents/delete-agent",
+                  "api-v3/agents/generate-avatar"
+                ]
+              },
+              {
+                "group": "Channels & Health",
+                "pages": [
+                  "api-v3/channels/health",
+                  "api-v3/channels/list-channels",
+                  "api-v3/channels/get-channel",
+                  "api-v3/channels/create-channel",
+                  "api-v3/channels/update-channel",
+                  "api-v3/channels/delete-channel"
                 ]
               },
               {
                 "group": "Knowledge Domains",
                 "pages": [
-                  "mainapi-reference/knowledge-domains/list-documents",
-                  "mainapi-reference/knowledge-domains/list-entities",
-                  "mainapi-reference/knowledge-domains/list-relationships"
+                  "api-v3/knowledge-domains/list-domains",
+                  "api-v3/knowledge-domains/list-documents",
+                  "api-v3/knowledge-domains/create-document",
+                  "api-v3/knowledge-domains/get-document",
+                  "api-v3/knowledge-domains/update-document",
+                  "api-v3/knowledge-domains/delete-document",
+                  "api-v3/knowledge-domains/search-documents",
+                  "api-v3/knowledge-domains/get-graph"
                 ]
               },
               {
-                "group": "Experts (Agencies & Partners Only)",
+                "group": "Podcasts & Media",
                 "pages": [
-                  "mainapi-reference/experts/get-experts",
-                  "mainapi-reference/experts/get-expert-by-id",
-                  "mainapi-reference/experts/create-expert",
-                  "mainapi-reference/experts/update-expert",
-                  "mainapi-reference/experts/delete-expert",
-                  "mainapi-reference/experts/get-template-experts"
+                  "api-v3/media/create-podcast",
+                  "api-v3/media/list-podcasts",
+                  "api-v3/media/generate-image"
                 ]
               },
               {
-                "group": "Threads",
+                "group": "End-User Memories",
                 "pages": [
-                  "mainapi-reference/threads/create-thread",
-                  "mainapi-reference/threads/search-threads",
-                  "mainapi-reference/threads/count-threads",
-                  "mainapi-reference/threads/get-thread-state",
-                  "mainapi-reference/threads/update-thread-state",
-                  "mainapi-reference/threads/get-thread-state-at-checkpoint",
-                  "mainapi-reference/threads/get-thread-state-at-checkpoint-1",
-                  "mainapi-reference/threads/get-thread-history",
-                  "mainapi-reference/threads/get-thread-history-post",
-                  "mainapi-reference/threads/copy-thread",
-                  "mainapi-reference/threads/get-thread",
-                  "mainapi-reference/threads/delete-thread",
-                  "mainapi-reference/threads/patch-thread",
-                  "mainapi-reference/threads/join-thread-stream"
+                  "api-v3/memories/list-memories",
+                  "api-v3/memories/upsert-memory",
+                  "api-v3/memories/delete-memory"
                 ]
               },
               {
-                "group": "Thread Runs",
+                "group": "Tasks & Automation",
                 "pages": [
-                  "mainapi-reference/thread-runs/list-runs",
-                  "mainapi-reference/thread-runs/create-background-run",
-                  "mainapi-reference/thread-runs/create-run-stream-output",
-                  "mainapi-reference/thread-runs/create-run-wait-for-output",
-                  "mainapi-reference/thread-runs/get-run",
-                  "mainapi-reference/thread-runs/get-run-result",
-                  "mainapi-reference/thread-runs/delete-run",
-                  "mainapi-reference/thread-runs/join-run",
-                  "mainapi-reference/thread-runs/join-run-stream",
-                  "mainapi-reference/thread-runs/cancel-run",
-                  "mainapi-reference/thread-runs/cancel-runs"
-                ]
-              },
-              {
-                "group": "Stateless Runs",
-                "pages": [
-                  "mainapi-reference/stateless-runs/create-run-stream-output",
-                  "mainapi-reference/stateless-runs/create-run-wait-for-output",
-                  "mainapi-reference/stateless-runs/create-background-run",
-                  "mainapi-reference/stateless-runs/get-run",
-                  "mainapi-reference/stateless-runs/get-run-result",
-                  "mainapi-reference/stateless-runs/create-run-batch"
-                ]
-              },
-              {
-                "group": "Store",
-                "pages": [
-                  "mainapi-reference/store/retrieve-a-single-item",
-                  "mainapi-reference/store/store-or-update-an-item",
-                  "mainapi-reference/store/delete-an-item",
-                  "mainapi-reference/store/search-for-items-within-a-namespace-prefix",
-                  "mainapi-reference/store/list-namespaces-with-optional-match-conditions"
-                ]
-              },
-              {
-                "group": "A2A",
-                "pages": [
-                  "mainapi-reference/a2a/a2a-post"
-                ]
-              },
-              {
-                "group": "MCP",
-                "pages": [
-                  "mainapi-reference/mcp/mcp-get",
-                  "mainapi-reference/mcp/mcp-post",
-                  "mainapi-reference/mcp/terminate-session"
-                ]
-              },
-              {
-                "group": "System",
-                "pages": [
-                  "mainapi-reference/system/server-information",
-                  "mainapi-reference/system/system-metrics",
-                  "mainapi-reference/system/health-check"
+                  "api-v3/tasks/list-tasks",
+                  "api-v3/tasks/create-task",
+                  "api-v3/tasks/update-task",
+                  "api-v3/tasks/delete-task",
+                  "api-v3/tasks/trigger-task"
                 ]
               }
             ]

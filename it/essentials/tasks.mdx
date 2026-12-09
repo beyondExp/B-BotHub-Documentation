@@ -39,20 +39,21 @@ Scegli un'esecuzione singola, oraria, giornaliera, settimanale, mensile o un'esp
 
 ### Webhook
 
-L'Hub crea un URL webhook dopo il salvataggio dell'Attività, così un sistema esterno può avviarla su richiesta:
+L'Hub crea un endpoint di attivazione **API v3** dopo il salvataggio dell'Attività, così un sistema esterno può avviarla su richiesta:
 
-- **Endpoint**: `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (ad esempio `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
-- **Autenticazione**: invia la tua chiave API B-Bot nell'intestazione `bbot-api-key` (o `X-API-Key` / `Authorization: Bearer <bbot-api-key>`).
-- **Corpo della richiesta**: nessun corpo richiesto.
-- **Risposta**: restituisce `200 OK` (`{"message": "Assistant invocation triggered via webhook for task <task_id>."}`) ed esegue l'Attività in background. Se l'Attività è sospesa/inattiva, l'endpoint segnala lo stato inattivo senza avviare alcuna esecuzione.
+- **Endpoint**: `POST https://api.beyond-bot.ch/api/v3/tasks/{task_id}/trigger` (oppure `<API_BASE_URL>/tasks/{task_id}/trigger`).
+- **Autenticazione**: invia la tua chiave API B-Bot tramite `Authorization: Bearer <bbot-api-key>` (sono accettati anche `bbot-api-key` e `X-API-Key`).
+- **Idempotenza**: l'intestazione facoltativa `Idempotency-Key` evita esecuzioni duplicate in caso di nuovi tentativi.
+- **Risposta**: restituisce `200 OK` (`{"task_id": "<task_id>", "triggered": true, "status": "queued"}`) ed esegue l'Attività in background. Se l'Attività è sospesa/inattiva, l'endpoint segnala lo stato inattivo senza avviare alcuna esecuzione.
 
 ```bash cURL
-curl -X POST "https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/<TASK_ID>" \
-  -H "bbot-api-key: $BBOT_API_KEY"
+curl -X POST "https://api.beyond-bot.ch/api/v3/tasks/<TASK_ID>/trigger" \
+  -H "Authorization: Bearer $BBOT_API_KEY" \
+  -H "Idempotency-Key: trigger-001"
 ```
 
 <Note>
-I webhook delle Attività sono **trigger in ingresso** che avviano un'Attività salvata. I webhook in uscita al termine di un'esecuzione su `/api/v2/runs` (campo `webhook`) non vengono ancora inviati automaticamente: per le chiamate API programmatiche, avvia l'esecuzione con `"on_completion": "keep"` e interroga `GET /api/v2/runs/{run_id}/result` oppure usa lo streaming.
+I trigger delle Attività sono **webhook in ingresso** che avviano un'Attività salvata. Per chiamate API programmatiche sui canali, utilizza `POST /api/v3/runs` con `"mode": "sync"`, `"async"` (poi `GET /api/v3/runs/{run_id}`) o `"stream"`.
 </Note>
 
 ### Polling

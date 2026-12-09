@@ -32,20 +32,21 @@ Wählen Sie einmalig, stündlich, täglich, wöchentlich, monatlich oder einen b
 
 ### Webhook
 
-Nach dem Speichern erstellt der Hub eine Webhook-URL, damit ein externes System die Aufgabe bei Bedarf auslösen kann:
+Nach dem Speichern erstellt der Hub einen Trigger-Endpunkt in der **API v3**, damit ein externes System die Aufgabe bei Bedarf auslösen kann:
 
-- **Endpunkt**: `POST <API_BASE_URL_ROOT>/api/v0/webhook/invoke_assistant/{task_id}` (zum Beispiel `https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/{task_id}`).
-- **Authentifizierung**: Senden Sie Ihren B-Bot API-Key im Header `bbot-api-key` (oder `X-API-Key` / `Authorization: Bearer <bbot-api-key>`).
-- **Request-Body**: Kein Body erforderlich.
-- **Antwort**: Gibt `200 OK` (`{"message": "Assistant invocation triggered via webhook for task <task_id>."}`) zurück und führt die Aufgabe im Hintergrund aus. Ist die Aufgabe pausiert/inaktiv, meldet der Endpunkt den inaktiven Status, ohne einen Lauf zu starten.
+- **Endpunkt**: `POST https://api.beyond-bot.ch/api/v3/tasks/{task_id}/trigger` (oder `<API_BASE_URL>/tasks/{task_id}/trigger`).
+- **Authentifizierung**: Senden Sie Ihren B-Bot API-Key über `Authorization: Bearer <bbot-api-key>` (auch `bbot-api-key` und `X-API-Key` werden akzeptiert).
+- **Idempotenz**: Ein optionaler `Idempotency-Key`-Header verhindert doppelte Ausführungen bei Wiederholungen.
+- **Antwort**: Gibt `200 OK` (`{"task_id": "<task_id>", "triggered": true, "status": "queued"}`) zurück und führt die Aufgabe im Hintergrund aus. Ist die Aufgabe pausiert/inaktiv, meldet der Endpunkt den inaktiven Status, ohne einen Lauf zu starten.
 
 ```bash cURL
-curl -X POST "https://api.beyond-bot.ch/api/v0/webhook/invoke_assistant/<TASK_ID>" \
-  -H "bbot-api-key: $BBOT_API_KEY"
+curl -X POST "https://api.beyond-bot.ch/api/v3/tasks/<TASK_ID>/trigger" \
+  -H "Authorization: Bearer $BBOT_API_KEY" \
+  -H "Idempotency-Key: trigger-001"
 ```
 
 <Note>
-Aufgaben-Webhooks sind **eingehende Auslöser**, die eine gespeicherte Aufgabe starten. Ausgehende Run-Completion-Webhooks auf `/api/v2/runs` (Feld `webhook`) werden noch nicht automatisch zugestellt — starten Sie programmgesteuerte API-Läufe stattdessen mit `"on_completion": "keep"` und fragen Sie `GET /api/v2/runs/{run_id}/result` ab oder streamen Sie den Lauf direkt.
+Aufgaben-Trigger sind **eingehende Webhooks**, die eine gespeicherte Aufgabe starten. Für programmgesteuerte Kanal-Läufe nutzen Sie `POST /api/v3/runs` mit `"mode": "sync"`, `"async"` (und Abfrage über `GET /api/v3/runs/{run_id}`) oder `"stream"`.
 </Note>
 
 ### Polling
