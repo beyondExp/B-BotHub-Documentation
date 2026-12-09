@@ -76,51 +76,93 @@ pre,
   background-color: #030712;
 }
 
-.bbot-3d-bg-prism {
+.bbot-3d-bg-hub {
   background-image:
     radial-gradient(62% 70% at 74% 48%, rgba(56, 189, 248, 0.28), transparent 64%),
-    radial-gradient(45% 55% at 86% 62%, rgba(168, 85, 247, 0.22), transparent 65%),
+    radial-gradient(45% 55% at 86% 62%, rgba(129, 140, 248, 0.22), transparent 65%),
     linear-gradient(135deg, #020617 0%, #061024 100%);
 }
-.bbot-3d-bg-flower {
+.bbot-3d-bg-agents {
   background-image:
-    radial-gradient(58% 68% at 54% 50%, rgba(244, 63, 94, 0.26), transparent 62%),
-    radial-gradient(48% 58% at 78% 28%, rgba(56, 189, 248, 0.16), transparent 62%),
+    radial-gradient(58% 68% at 54% 50%, rgba(251, 113, 133, 0.26), transparent 62%),
+    radial-gradient(48% 58% at 78% 28%, rgba(245, 158, 11, 0.16), transparent 62%),
     linear-gradient(135deg, #030712 0%, #140819 100%);
 }
-.bbot-3d-bg-memory {
+.bbot-3d-bg-chat {
   background-image:
-    radial-gradient(58% 66% at 52% 50%, rgba(14, 165, 233, 0.28), transparent 64%),
-    radial-gradient(44% 52% at 78% 72%, rgba(192, 132, 252, 0.22), transparent 64%),
-    linear-gradient(135deg, #020617 0%, #0b1120 100%);
-}
-.bbot-3d-bg-coupled {
-  background-image:
-    radial-gradient(55% 62% at 38% 50%, rgba(56, 189, 248, 0.24), transparent 62%),
-    radial-gradient(55% 62% at 68% 50%, rgba(192, 132, 252, 0.26), transparent 62%),
-    linear-gradient(135deg, #030712 0%, #0d0b22 100%);
-}
-.bbot-3d-bg-robotics {
-  background-image:
-    radial-gradient(56% 64% at 54% 50%, rgba(245, 158, 11, 0.24), transparent 62%),
-    radial-gradient(48% 56% at 24% 32%, rgba(56, 189, 248, 0.18), transparent 62%),
-    linear-gradient(135deg, #030712 0%, #11131f 100%);
-}
-.bbot-3d-bg-sandbox {
-  background-image:
-    radial-gradient(56% 64% at 55% 50%, rgba(20, 184, 166, 0.26), transparent 62%),
+    radial-gradient(56% 64% at 55% 50%, rgba(45, 212, 191, 0.26), transparent 62%),
     radial-gradient(48% 54% at 80% 30%, rgba(56, 189, 248, 0.18), transparent 62%),
     linear-gradient(135deg, #020617 0%, #06181c 100%);
 }
-.bbot-3d-bg-sdk {
+.bbot-3d-bg-workspace {
+  background-image:
+    radial-gradient(56% 64% at 55% 50%, rgba(52, 211, 153, 0.26), transparent 62%),
+    radial-gradient(48% 54% at 80% 30%, rgba(14, 165, 233, 0.18), transparent 62%),
+    linear-gradient(135deg, #020617 0%, #051b18 100%);
+}
+.bbot-3d-bg-knowledge {
+  background-image:
+    radial-gradient(58% 66% at 52% 50%, rgba(96, 165, 250, 0.28), transparent 64%),
+    radial-gradient(44% 52% at 78% 72%, rgba(168, 85, 247, 0.22), transparent 64%),
+    linear-gradient(135deg, #020617 0%, #0b1120 100%);
+}
+.bbot-3d-bg-apps {
+  background-image:
+    radial-gradient(55% 62% at 38% 50%, rgba(192, 132, 252, 0.26), transparent 62%),
+    radial-gradient(55% 62% at 68% 50%, rgba(56, 189, 248, 0.22), transparent 62%),
+    linear-gradient(135deg, #030712 0%, #100b24 100%);
+}
+.bbot-3d-bg-channels {
+  background-image:
+    radial-gradient(55% 62% at 38% 50%, rgba(56, 189, 248, 0.24), transparent 62%),
+    radial-gradient(55% 62% at 68% 50%, rgba(244, 114, 182, 0.24), transparent 62%),
+    linear-gradient(135deg, #030712 0%, #130b20 100%);
+}
+.bbot-3d-bg-tasks {
+  background-image:
+    radial-gradient(56% 64% at 54% 50%, rgba(251, 191, 36, 0.24), transparent 62%),
+    radial-gradient(48% 56% at 24% 32%, rgba(56, 189, 248, 0.18), transparent 62%),
+    linear-gradient(135deg, #030712 0%, #11131f 100%);
+}
+.bbot-3d-bg-workflows {
+  background-image:
+    radial-gradient(56% 64% at 54% 50%, rgba(129, 140, 248, 0.24), transparent 62%),
+    radial-gradient(48% 56% at 24% 32%, rgba(45, 212, 191, 0.18), transparent 62%),
+    linear-gradient(135deg, #030712 0%, #0d1224 100%);
+}
+.bbot-3d-bg-api {
+  background-image:
+    radial-gradient(62% 70% at 74% 48%, rgba(14, 165, 233, 0.28), transparent 64%),
+    radial-gradient(45% 55% at 86% 62%, rgba(99, 102, 241, 0.22), transparent 65%),
+    linear-gradient(135deg, #020617 0%, #071228 100%);
+}
+.bbot-3d-bg-runs {
+  background-image:
+    radial-gradient(56% 64% at 50% 48%, rgba(56, 189, 248, 0.26), transparent 62%),
+    radial-gradient(48% 56% at 74% 64%, rgba(45, 212, 191, 0.22), transparent 62%),
+    linear-gradient(135deg, #020617 0%, #071b24 100%);
+}
+.bbot-3d-bg-architecture {
+  background-image:
+    radial-gradient(56% 64% at 50% 48%, rgba(129, 140, 248, 0.26), transparent 62%),
+    radial-gradient(48% 56% at 74% 64%, rgba(244, 114, 182, 0.2), transparent 62%),
+    linear-gradient(135deg, #020617 0%, #120d26 100%);
+}
+.bbot-3d-bg-sdk-js {
   background-image:
     radial-gradient(54% 62% at 36% 52%, rgba(56, 189, 248, 0.24), transparent 62%),
-    radial-gradient(54% 62% at 70% 48%, rgba(16, 185, 129, 0.24), transparent 62%),
+    radial-gradient(54% 62% at 70% 48%, rgba(251, 191, 36, 0.22), transparent 62%),
+    linear-gradient(135deg, #020617 0%, #0a1420 100%);
+}
+.bbot-3d-bg-sdk-py {
+  background-image:
+    radial-gradient(54% 62% at 36% 52%, rgba(52, 211, 153, 0.24), transparent 62%),
+    radial-gradient(54% 62% at 70% 48%, rgba(96, 165, 250, 0.24), transparent 62%),
     linear-gradient(135deg, #020617 0%, #051918 100%);
 }
 .bbot-3d-bg-concepts {
   background-image:
-    radial-gradient(58% 66% at 62% 50%, rgba(139, 92, 246, 0.28), transparent 64%),
+    radial-gradient(58% 66% at 62% 50%, rgba(167, 139, 250, 0.28), transparent 64%),
     radial-gradient(46% 54% at 28% 72%, rgba(56, 189, 248, 0.18), transparent 64%),
     linear-gradient(135deg, #030712 0%, #100c24 100%);
 }

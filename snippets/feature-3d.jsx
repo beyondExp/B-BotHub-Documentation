@@ -1,5 +1,5 @@
 export const FeatureHero3D = ({
-  scene = "prism",
+  scene = "hub",
   badge = "B-Bot Hub",
   tag = "",
   title,
@@ -58,7 +58,7 @@ export const FeatureHero3D = ({
 );
 
 export const FeatureBanner3D = ({
-  scene = "prism",
+  scene = "hub",
   badge = "Feature",
   title,
   description,
@@ -86,7 +86,7 @@ export const FeatureGrid3D = ({ children }) => (
 );
 
 export const FeatureCard3D = ({
-  scene = "prism",
+  scene = "hub",
   badge = "",
   category = "",
   title,
