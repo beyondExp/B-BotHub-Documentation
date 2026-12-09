@@ -4,26 +4,70 @@ description: 'Ein Überblick über KI-Agenten, DeepAgents, multimodale Workflows
 icon: 'brain'
 ---
 
-# B-Bot Hub – Konzepte
+import {
+  FeatureHero3D,
+  FeatureGrid3D,
+  FeatureCard3D,
+} from "/snippets/feature-3d.jsx";
+
+<FeatureHero3D
+  scene="concepts"
+  badge="Architektur & Grundlagen"
+  tag="B-Bot Hub Konzepte"
+  title="Wie KI-Agenten, Tools, Memory und Kanäle zusammenspielen."
+  description="Verstehe die Architektur hinter B-Bot Hub — von Agenten-Identität und DeepAgents-Workspaces bis zu Modelldestillation, multimodalen Pipelines und isolierten Vertriebskanälen."
+  primaryLabel="KI-Agenten verstehen"
+  primaryHref="/de/concepts/introduction"
+  secondaryLabel="Agentenarchitektur"
+  secondaryHref="/de/concepts/architecture/agent-architecture"
+/>
 
 B-Bot Hub hilft dir, KI-Agenten für klar definierte Rollen zu konfigurieren und über Vertriebskanäle bereitzustellen. Dieser Abschnitt erläutert die Konzepte hinter dem Produkt. Schritt-für-Schritt-Anleitungen zur Einrichtung findest du in den verlinkten Essentials-Leitfäden.
 
 ## Einstieg in die Kernkonzepte
 
-<CardGroup cols={2}>
-  <Card title="KI-Agenten" icon="user-robot" href="/de/concepts/introduction">
-    Lerne die Begriffe für Identität, Anweisungen, Fähigkeiten und Zugriffsrechte eines Agenten kennen.
-  </Card>
-  <Card title="Lebenszyklus und Konfiguration" icon="sliders" href="/de/concepts/basics">
-    Erfahre, wie du einen Agenten definierst, testest, verbindest, veröffentlichst und pflegst.
-  </Card>
-  <Card title="Agentenarchitektur" icon="diagram-project" href="/de/concepts/architecture/agent-architecture">
-    Verfolge den konzeptionellen Ablauf von einer Benutzeranfrage über Modell und Werkzeuge bis zur Antwort.
-  </Card>
-  <Card title="Vertriebskanäle" icon="share-nodes" href="/essentials/distribution-channels">
-    Erfahre, wie konfigurierte Erlebnisse einen Agenten für Benutzer und Systeme verfügbar machen.
-  </Card>
-</CardGroup>
+<FeatureGrid3D>
+  <FeatureCard3D
+    scene="flower"
+    badge="Grundlagen"
+    category="Kernkonzept"
+    title="KI-Agenten"
+    description="Lerne die Begriffe für Identität, Anweisungen, Fähigkeiten und Zugriffsrechte eines Agenten kennen."
+    metric="Identität & Rollen"
+    cta="Lesen"
+    href="/de/concepts/introduction"
+  />
+  <FeatureCard3D
+    scene="concepts"
+    badge="Architektur"
+    category="Systemdesign"
+    title="Agentenarchitektur"
+    description="Verfolge den konzeptionellen Ablauf von einer Benutzeranfrage über Modell, Memory und Werkzeuge bis zur Antwort."
+    metric="Runtime-Ablauf"
+    cta="Entdecken"
+    href="/de/concepts/architecture/agent-architecture"
+  />
+  <FeatureCard3D
+    scene="sandbox"
+    badge="Mehrstufig"
+    category="Funktionen"
+    title="DeepAgents"
+    description="Verstehe Aufgabenplanung, Workspace-Dateien, Live-Vorschauen und menschliche Prüfung bei komplexen Läufen."
+    metric="Workspace-Runs"
+    cta="Mehr erfahren"
+    href="/de/concepts/deepagents/introduction"
+  />
+  <FeatureCard3D
+    scene="coupled"
+    badge="Veröffentlichung"
+    category="Kanäle"
+    title="Vertriebskanäle"
+    description="Erfahre, wie konfigurierte Erlebnisse einen Agenten für Benutzer, Websites und externe Systeme verfügbar machen."
+    metric="Chat · Embed · API"
+    cta="Kanäle ansehen"
+    href="/essentials/distribution-channels"
+  />
+</FeatureGrid3D>
 
 ## Spezialisierte Konzepte
 

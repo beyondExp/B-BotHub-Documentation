@@ -4,7 +4,28 @@ description: "A quick orientation to B-Bot Hub for creating agents, chatting, an
 icon: "house"
 ---
 
-# Welcome to B-Bot Hub
+import {
+  FeatureHero3D,
+  FeatureGrid3D,
+  FeatureCard3D,
+} from "/snippets/feature-3d.jsx";
+
+<FeatureHero3D
+  scene="prism"
+  badge="Beyond Bot Platform"
+  tag="API v3 · Live 3D Docs"
+  title="Build, govern, and publish autonomous AI Agents."
+  description="Create specialized agents with isolated Knowledge Domains, 8,000+ MCP & Composio tools, Human-in-the-Loop guardrails, and multi-channel publishing across Chat, Embed, Tasks, and API v3."
+  stats={[
+    { label: "Unified API", value: "API v3 (35 routes)" },
+    { label: "Tool Ecosystem", value: "MCP & Composio" },
+    { label: "Hosting", value: "Swiss & EU Ready" },
+  ]}
+  primaryLabel="Create an agent"
+  primaryHref="/essentials/create-expert"
+  secondaryLabel="Explore API v3"
+  secondaryHref="/api-v3/overview"
+/>
 
 B-Bot Hub is the web application for creating AI agents, talking with them, and managing the resources and services they use.
 
@@ -12,6 +33,71 @@ B-Bot Hub is the web application for creating AI agents, talking with them, and 
   Older screens, APIs, and documentation may use **Expert** for the same
   concept. In the current Hub, the primary UI term is **Agent**.
 </Note>
+
+## Explore B-Bot Hub
+
+<FeatureGrid3D>
+  <FeatureCard3D
+    scene="flower"
+    badge="Build"
+    category="Agents & Personas"
+    title="Agents"
+    description="Define identity, goals, system instructions, models, multimodal output, and team delegations from scratch or templates."
+    metric="Create & Edit"
+    cta="Build an agent"
+    href="/essentials/create-expert"
+  />
+  <FeatureCard3D
+    scene="sandbox"
+    badge="Workspace"
+    category="Chat & DeepAgents"
+    title="Chat & Workspaces"
+    description="Run multi-turn conversations with live task tracking, workspace files, HTML previews, and persistent memory panels."
+    metric="Multi-step Runs"
+    cta="Open Chat guide"
+    href="/essentials/chat"
+  />
+  <FeatureCard3D
+    scene="memory"
+    badge="Retrieval & Graph"
+    category="Knowledge & Memory"
+    title="Knowledge Domains"
+    description="Organize source documents into grounded retrieval domains with hybrid search, Neo4j knowledge graphs, and per-channel access."
+    metric="RAG + Graph"
+    cta="Manage Knowledge"
+    href="/essentials/knowledge"
+  />
+  <FeatureCard3D
+    scene="coupled"
+    badge="Publish & Connect"
+    category="Apps & Channels"
+    title="Apps & Distribution Channels"
+    description="Attach Composio & MCP servers with tool blacklists and HITL approvals, then publish to Chat, Embed widgets, or API v3."
+    metric="Granular Policies"
+    cta="Configure Channels"
+    href="/essentials/distribution-channels"
+  />
+  <FeatureCard3D
+    scene="robotics"
+    badge="Automation"
+    category="Schedules & Flows"
+    title="Tasks & Workflows"
+    description="Automate recurring cron jobs, webhook triggers, proactive runs, and visual multi-step agent workflows with human review."
+    metric="Cron & Webhooks"
+    cta="Automate Tasks"
+    href="/essentials/tasks"
+  />
+  <FeatureCard3D
+    scene="sdk"
+    badge="Developers"
+    category="REST & SDKs"
+    title="API v3 & SDKs"
+    description="Integrate any channel via sync, async, or SSE streaming with Idempotency-Key retries, HITL approvals, and JS/Python SDKs."
+    metric="JS & Python"
+    cta="API v3 Overview"
+    href="/api-v3/overview"
+  />
+</FeatureGrid3D>
 
 ## Start here
 

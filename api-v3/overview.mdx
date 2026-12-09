@@ -4,7 +4,73 @@ description: "Unified REST API for Agents, Distribution Channels, Runs, Knowledg
 icon: "bolt"
 ---
 
+import {
+  FeatureHero3D,
+  FeatureGrid3D,
+  FeatureCard3D,
+} from "/snippets/feature-3d.jsx";
+
+<FeatureHero3D
+  scene="prism"
+  badge="Developer Platform"
+  tag="https://api.beyond-bot.ch/api/v3"
+  title="One unified REST API for your entire AI Agent stack."
+  description="Invoke API Channels synchronously, asynchronously, or over Server-Sent Events with Idempotency-Key safety, typed HITL tool approvals, tenant-isolated memories, and full platform CRUD."
+  stats={[
+    { label: "Endpoints", value: "35 REST Routes" },
+    { label: "Execution Modes", value: "sync · async · stream" },
+    { label: "Auth", value: "Bearer bbot_..." },
+  ]}
+  primaryLabel="Create a Run"
+  primaryHref="/api-v3/runs/create-run"
+  secondaryLabel="JavaScript SDK"
+  secondaryHref="/sdks/javascript"
+/>
+
 The **beyond-bot.ai API v3** provides a single, consistent REST interface at `https://api.beyond-bot.ch/api/v3`.
+
+<FeatureGrid3D>
+  <FeatureCard3D
+    scene="prism"
+    badge="POST /v3/runs"
+    category="Execution"
+    title="Runs, Streaming & HITL"
+    description="Execute any channel in sync, async, or SSE stream mode with safe Idempotency-Key retries and typed human approval decisions."
+    metric="Conversations + Approvals"
+    cta="Runs Reference"
+    href="/api-v3/runs/create-run"
+  />
+  <FeatureCard3D
+    scene="coupled"
+    badge="/v3/channels"
+    category="Governance"
+    title="Agents & Channels"
+    description="Create and manage agents and distribution channels with enforced system-tool policies, app allow-lists, and secret redaction."
+    metric="Zero Secret Leaks"
+    cta="Channels API"
+    href="/api-v3/channels/list-channels"
+  />
+  <FeatureCard3D
+    scene="memory"
+    badge="/v3/knowledge-domains"
+    category="Context & RAG"
+    title="Knowledge & Memories"
+    description="Upsert documents, query hybrid search & Neo4j graphs, and manage tenant-isolated per-end-user memory layers."
+    metric="Core · Long · Graph"
+    cta="Knowledge API"
+    href="/api-v3/knowledge-domains/list-domains"
+  />
+  <FeatureCard3D
+    scene="sdk"
+    badge="GitHub v1.0.0"
+    category="Client Libraries"
+    title="Official JS & Python SDKs"
+    description="Zero-bloat TypeScript and async Python clients built natively for API v3 with full streaming and HITL helpers."
+    metric="TS & Async Python"
+    cta="Install SDKs"
+    href="/sdks/javascript"
+  />
+</FeatureGrid3D>
 
 ## Base URL & Authentication
 

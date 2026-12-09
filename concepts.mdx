@@ -4,26 +4,70 @@ description: 'An overview of AI Agents, DeepAgents, multimodal workflows, traini
 icon: 'brain'
 ---
 
-# B-Bot Hub Concepts
+import {
+  FeatureHero3D,
+  FeatureGrid3D,
+  FeatureCard3D,
+} from "/snippets/feature-3d.jsx";
+
+<FeatureHero3D
+  scene="concepts"
+  badge="Architecture & Mental Models"
+  tag="B-Bot Hub Concepts"
+  title="How AI Agents, Tools, Memory, and Channels fit together."
+  description="Understand the architecture behind B-Bot Hub — from Agent identity and DeepAgents workspaces to model distillation, multimodal pipelines, and isolated Distribution Channels."
+  primaryLabel="AI Agents 101"
+  primaryHref="/concepts/introduction"
+  secondaryLabel="Agent Architecture"
+  secondaryHref="/concepts/architecture/agent-architecture"
+/>
 
 B-Bot Hub helps you configure AI Agents for focused roles and make them available through Distribution Channels. This section explains the ideas behind the product. For step-by-step setup instructions, use the linked Essentials guides.
 
 ## Start with the Core Concepts
 
-<CardGroup cols={2}>
-  <Card title="AI Agents" icon="user-robot" href="/concepts/introduction">
-    Learn the vocabulary used for an Agent's identity, instructions, capabilities, and access.
-  </Card>
-  <Card title="Lifecycle and Configuration" icon="sliders" href="/concepts/basics">
-    Understand how to define, test, connect, publish, and maintain an Agent.
-  </Card>
-  <Card title="Agent Architecture" icon="diagram-project" href="/concepts/architecture/agent-architecture">
-    See the conceptual flow from a user request to a model, tools, and a response.
-  </Card>
-  <Card title="Distribution Channels" icon="share-nodes" href="/essentials/distribution-channels">
-    Learn how configured experiences make an Agent available to users and systems.
-  </Card>
-</CardGroup>
+<FeatureGrid3D>
+  <FeatureCard3D
+    scene="flower"
+    badge="Foundation"
+    category="Core Concept"
+    title="AI Agents"
+    description="Learn the vocabulary used for an Agent's identity, instructions, capabilities, and access."
+    metric="Identity & Roles"
+    cta="Read guide"
+    href="/concepts/introduction"
+  />
+  <FeatureCard3D
+    scene="concepts"
+    badge="Architecture"
+    category="System Design"
+    title="Agent Architecture"
+    description="See the conceptual flow from a user request to a model, tools, memory, and a grounded response."
+    metric="Runtime Flow"
+    cta="Explore architecture"
+    href="/concepts/architecture/agent-architecture"
+  />
+  <FeatureCard3D
+    scene="sandbox"
+    badge="Multi-Step"
+    category="Capabilities"
+    title="DeepAgents"
+    description="Understand task planning, workspace files, live previews, and human review for multi-step work."
+    metric="Workspace Runs"
+    cta="Learn DeepAgents"
+    href="/concepts/deepagents/introduction"
+  />
+  <FeatureCard3D
+    scene="coupled"
+    badge="Publishing"
+    category="Distribution"
+    title="Distribution Channels"
+    description="Learn how configured experiences make an Agent available to users, websites, and external systems."
+    metric="Chat · Embed · API"
+    cta="See Channels"
+    href="/essentials/distribution-channels"
+  />
+</FeatureGrid3D>
 
 ## Specialized Concepts
 
